@@ -1,0 +1,233 @@
+/* Google Fonts - Noto Sans TC */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;800&display=swap');
+
+body {
+    font-family: 'Noto Sans TC', "Microsoft JhengHei", sans-serif;
+    text-align: center;
+    background-color: #eaf1f7;
+    padding: 20px;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+h1 {
+    color: #1a3a5e;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+/* --- 計分板樣式 (略) --- */
+.scoreboard {
+    display: flex;
+    justify-content: space-around;
+    width: 320px;
+    margin-bottom: 20px;
+    padding: 10px 15px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    font-weight: 700;
+    font-size: 0.95em;
+}
+
+.score-item {
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.score-item span {
+    font-size: 1.5em;
+    display: block;
+    margin-top: 5px;
+    font-weight: 800;
+}
+
+.score-item.player-x {
+    color: #e74c3c;
+}
+
+.score-item.player-o {
+    color: #3498db;
+}
+
+.score-item.draw {
+    color: #7f8c8d;
+}
+/* --- 計分板樣式結束 --- */
+
+#status {
+    font-size: 1.3em;
+    font-weight: 700;
+    color: #4a6c8c;
+    margin-bottom: 20px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+    min-height: 1.5em;
+}
+
+/* --- 輸掉遊戲的表情符號效果 (定位到整個視窗) --- */
+.result-effect {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none; 
+    overflow: hidden;
+    z-index: 999;
+}
+
+.falling-emoji {
+    position: absolute;
+    font-size: 2.5em; 
+    animation: shoot 1.8s cubic-bezier(0.1, 0.9, 0.8, 1) forwards; 
+}
+
+@keyframes shoot {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(0.5);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    100% {
+        transform: translate(var(--end-x), var(--end-y)) rotate(var(--end-rot)); 
+        opacity: 0;
+    }
+}
+
+
+/* --- 遊戲主容器和棋盤 --- */
+.game-container {
+    position: relative;
+    width: 320px; 
+    height: 300px; 
+    margin: 0 auto;
+}
+
+.board {
+    width: 300px;
+    height: 300px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    /* 增加內間距，讓邊框和格線分離 */
+    padding: 10px; 
+    gap: 8px;
+    
+    border-radius: 20px; 
+    
+    /* 強化棋盤外框：粗且有光暈 */
+    border: 5px solid #1a3a5e; 
+    box-shadow: 
+        0 0 20px rgba(52, 152, 219, 0.8), 
+        0 15px 30px rgba(0, 0, 0, 0.4); 
+        
+    background: linear-gradient(145deg, #f0f7ff, #dae3ec); 
+    position: relative; 
+    overflow: hidden; 
+    transition: all 0.5s ease;
+}
+
+.cell {
+    background-color: #ffffff; 
+    border: none;
+    font-size: 3em; 
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    border-radius: 8px; 
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08); 
+}
+
+.cell:hover {
+    background-color: #e6e6fa;
+    transform: scale(1.03);
+}
+
+.cell:not(:empty) {
+    cursor: default;
+    background-color: #fff; 
+}
+
+/* --- 確保 X 和 O 顏色正確且優先級足夠高 --- */
+.cell.player-x {
+    color: #e74c3c !important; /* 使用 !important 確保優先級 */
+    text-shadow: 0 0 5px rgba(231, 76, 60, 0.5); 
+}
+
+.cell.player-o {
+    color: #3498db !important; /* 使用 !important 確保優先級 */
+    text-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+}
+
+/* 勝利格子樣式：只改變背景，不改變文字顏色 */
+.cell.win {
+    background-color: #f1c40f; /* 醒目的黃色背景 */
+    animation: win-pulse 0.8s infinite alternate;
+}
+
+@keyframes win-pulse {
+    from {
+        box-shadow: 0 0 5px #f1c40f, 0 0 10px #f1c40f;
+        transform: scale(1.05);
+    }
+    to {
+        box-shadow: 0 0 10px #f1c40f, 0 0 20px #f1c40f;
+        transform: scale(1);
+    }
+}
+
+
+/* --- 平局效果：外框閃爍 --- */
+.board.draw-effect {
+    border-color: #2ecc71; 
+    box-shadow: 
+        0 0 15px #2ecc71, 
+        0 0 30px rgba(46, 204, 113, 0.5);
+    animation: border-pulse 1s 3 ease-in-out; 
+}
+
+@keyframes border-pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.01); opacity: 0.95; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- 按鈕樣式 (略) --- */
+.controls {
+    margin-top: 30px;
+}
+
+.controls button {
+    padding: 12px 25px; 
+    font-size: 1.1em;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+
+.controls button:hover {
+    background-color: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.2);
+}
+
+.controls button:active {
+    background-color: #1f618d;
+    transform: translateY(0);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
